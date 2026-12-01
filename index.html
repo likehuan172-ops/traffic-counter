@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#36c8d0">
+<title>交通现场计数器</title>
+<style>
+:root{--aqua:#31c5ce;--ink:#18252d;--muted:#75838b;--bg:#f5f7f8;--card:#fff;--line:#e8edef;--shadow:0 8px 22px rgba(24,47,56,.09)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(135deg,#55d7b2,#26c3d1);padding:22px 18px 26px;color:white;border-radius:0 0 28px 28px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.title{font-size:24px;font-weight:750;letter-spacing:1px}.clock{font-size:14px;opacity:.95}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-top:20px}.tool{border:0;border-radius:999px;background:rgba(255,255,255,.93);color:#31434a;padding:10px 14px;font-size:14px;font-weight:650;cursor:pointer}
+main{max-width:760px;margin:18px auto 100px;padding:0 14px}.summary{display:flex;justify-content:space-between;align-items:center;padding:10px 4px 14px;color:var(--muted);font-size:13px}.cards{display:grid;gap:16px}
+.counter{background:var(--card);border-radius:25px;box-shadow:var(--shadow);padding:18px 18px 20px;position:relative}.counter-head{display:flex;align-items:center;justify-content:center;position:relative;border-bottom:1px solid var(--line);padding:2px 36px 15px}.counter-name{font-size:21px;font-weight:700;text-align:center;max-width:80%;overflow-wrap:anywhere}.more{position:absolute;right:0;top:0;border:0;background:transparent;font-size:23px;color:#718087;cursor:pointer;padding:0 5px}.count-row{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;gap:8px;padding-top:20px}.count{font-size:clamp(48px,12vw,66px);font-weight:750;text-align:center;font-variant-numeric:tabular-nums}
+.step{width:min(100%,108px);aspect-ratio:1;border:0;border-radius:50%;background:var(--aqua);color:white;font-size:54px;font-weight:300;line-height:1;cursor:pointer;justify-self:center;touch-action:manipulation}.step:active{transform:scale(.96);background:#21b4bf}.step.minus{font-size:48px}.card-foot{display:flex;justify-content:space-between;gap:10px;color:#95a1a6;font-size:12px;margin-top:12px}
+.fab{position:fixed;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:728px;margin:auto;border:0;border-radius:22px;background:var(--aqua);color:white;font-size:20px;font-weight:700;padding:18px;box-shadow:0 8px 20px rgba(35,185,197,.28);cursor:pointer}
+.modal-back{position:fixed;inset:0;background:#0d202966;display:none;align-items:flex-end;justify-content:center;padding:14px;z-index:5}.modal-back.show{display:flex}.modal{width:min(100%,520px);background:white;border-radius:24px;padding:20px;box-shadow:var(--shadow)}.modal h2{margin:0 0 16px;font-size:20px}.field{display:grid;gap:7px;margin:12px 0}.field label{font-size:13px;color:var(--muted)}input,select{width:100%;border:1px solid #dce5e8;border-radius:12px;padding:12px;font-size:16px;background:white;color:var(--ink)}.actions{display:flex;gap:10px;margin-top:18px}.btn{flex:1;border:0;border-radius:13px;padding:13px;font-size:15px;font-weight:650;cursor:pointer}.primary{background:var(--aqua);color:white}.secondary{background:#eef3f4;color:#405057}.danger{background:#fff0f0;color:#c14e4e}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:#20343c;color:white;padding:10px 15px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:.2s}.toast.show{opacity:1}
+@media(min-width:650px){.cards{grid-template-columns:1fr 1fr}.counter{min-height:225px}.fab{bottom:20px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div class="title">交通现场计数器</div><div class="clock" id="clock">--:--:--</div></div>
+<div class="toolbar"><button class="tool" id="sortBtn">↕ 全部排序</button><button class="tool" id="resetBtn">⟳ 全部重置</button><button class="tool" id="timeBtn">◷ 时间显示</button><button class="tool" id="exportBtn">⇩ 导出CSV</button></div></header>
+<main><div class="summary"><span id="totalLabel">计数项目：2项</span><span id="totalCount">累计：0</span></div><section class="cards" id="cards"></section></main>
+<button class="fab" id="addBtn">＋ 我要新增</button>
+<div class="modal-back" id="modalBack"><div class="modal" id="modal"><h2 id="modalTitle">新增计数项目</h2>
+<div class="field"><label for="nameInput">项目名称</label><input id="nameInput" maxlength="24" placeholder="例如：进口道1左转"></div>
+<div class="field"><label for="unitInput">计数单位</label><select id="unitInput"><option>辆</option><option>人</option><option>次</option><option>个</option></select></div>
+<div class="actions"><button class="btn secondary" id="cancelBtn">取消</button><button class="btn primary" id="saveBtn">保存</button></div></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const KEY='traffic-counter-v1';let items=JSON.parse(localStorage.getItem(KEY)||'null')||[{id:'a',name:'出车数',unit:'辆',count:0},{id:'b',name:'进车数',unit:'辆',count:0}];let editId=null,showClock=true;
+const $=id=>document.getElementById(id);
+function persist(){localStorage.setItem(KEY,JSON.stringify(items));render()}
+function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1500)}
+function render(){const root=$('cards');root.innerHTML='';items.forEach(item=>{const card=document.createElement('article');card.className='counter';const head=document.createElement('div');head.className='counter-head';const name=document.createElement('div');name.className='counter-name';name.textContent=item.name;const more=document.createElement('button');more.className='more';more.textContent='···';more.onclick=()=>openEdit(item.id);head.append(name,more);const row=document.createElement('div');row.className='count-row';const minus=document.createElement('button');minus.className='step minus';minus.textContent='−';minus.onclick=()=>change(item.id,-1);const count=document.createElement('div');count.className='count';count.textContent=item.count;const plus=document.createElement('button');plus.className='step';plus.textContent='+';plus.onclick=()=>change(item.id,1);row.append(minus,count,plus);const foot=document.createElement('div');foot.className='card-foot';const hint=document.createElement('span');hint.textContent='点击 + 计数，− 撤销';const unit=document.createElement('span');unit.textContent='单位：'+item.unit;foot.append(hint,unit);card.append(head,row,foot);root.append(card)});$('totalLabel').textContent='计数项目：'+items.length+'项';$('totalCount').textContent='累计：'+items.reduce((s,x)=>s+x.count,0)}
+function change(id,d){const x=items.find(x=>x.id===id);if(x.count+d<0){toast('计数不能小于0');return}x.count+=d;persist()}
+function showModal(){$('modalBack').classList.add('show')}function hideModal(){$('modalBack').classList.remove('show');const d=$('deleteBtn');if(d)d.remove()}
+function openAdd(){editId=null;$('modalTitle').textContent='新增计数项目';$('nameInput').value='';$('unitInput').value='辆';showModal()}
+function openEdit(id){const x=items.find(x=>x.id===id);editId=id;$('modalTitle').textContent='编辑计数项目';$('nameInput').value=x.name;$('unitInput').value=x.unit;showModal();const del=document.createElement('button');del.id='deleteBtn';del.className='btn danger';del.textContent='删除';del.onclick=()=>{if(confirm('确定删除该项目及计数吗？')){items=items.filter(i=>i.id!==id);hideModal();persist()}};$('modal').querySelector('.actions').prepend(del)}
+$('addBtn').onclick=openAdd;$('cancelBtn').onclick=hideModal;$('modalBack').onclick=e=>{if(e.target===$('modalBack'))hideModal()};
+$('saveBtn').onclick=()=>{const name=$('nameInput').value.trim();if(!name){toast('请填写项目名称');return}if(editId){const x=items.find(x=>x.id===editId);x.name=name;x.unit=$('unitInput').value}else items.push({id:String(Date.now()),name,unit:$('unitInput').value,count:0});hideModal();persist();toast('已保存')};
+$('resetBtn').onclick=()=>{if(confirm('确定将所有计数清零吗？')){items.forEach(x=>x.count=0);persist();toast('已全部重置')}};
+$('sortBtn').onclick=()=>{items.reverse();persist()};$('timeBtn').onclick=()=>{showClock=!showClock;$('clock').style.visibility=showClock?'visible':'hidden'};
+$('exportBtn').onclick=()=>{const rows=[['项目名称','计数','单位'],...items.map(x=>[x.name,x.count,x.unit])];const csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='交通计数记录.csv';a.click();URL.revokeObjectURL(a.href);toast('已导出CSV')};
+function tick(){if(showClock)$('clock').textContent=new Date().toLocaleTimeString('zh-CN',{hour12:false})}tick();setInterval(tick,1000);render();
+</script></body></html>
