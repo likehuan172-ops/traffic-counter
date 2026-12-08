@@ -48,7 +48,9 @@ const $=id=>document.getElementById(id);
 let motor=JSON.parse(localStorage.getItem(motorKey)||'null')||{meta:{taz:'',date:new Date().toISOString().slice(0,10),person:'',spot:'',area:'地面',capacity:'',surveyTime:''},vehicles:[]};
 let bike=JSON.parse(localStorage.getItem(bikeKey)||'null')||{meta:{taz:'',date:new Date().toISOString().slice(0,10),person:'',spot:'',area:'地面',capacity:''},count1010:0,count1055:0};
 if(!Array.isArray(motor.vehicles))motor.vehicles=[];
-if(!Number.isFinite(Number(bike.count1010)))bike.count1010=Number(bike.count)||0;\nif(!Number.isFinite(Number(bike.count1055)))bike.count1055=0;\ndelete bike.count;
+if(!Number.isFinite(Number(bike.count1010)))bike.count1010=Number(bike.count)||0;
+if(!Number.isFinite(Number(bike.count1055)))bike.count1055=0;
+delete bike.count;
 const metaFields=['taz','date','person','spot','area','capacity','surveyTime'];
 metaFields.forEach(k=>{$(k).value=motor.meta[k]??'';$(k).addEventListener('input',()=>{motor.meta[k]=$(k).value;saveMotor();renderMotorSummary()});const el=$('bike'+k.charAt(0).toUpperCase()+k.slice(1));el.value=bike.meta[k]??'';el.addEventListener('input',()=>{bike.meta[k]=el.value;saveBike();renderBike()})});
 function saveMotor(){$('status').textContent='已自动保存';localStorage.setItem(motorKey,JSON.stringify(motor))}
