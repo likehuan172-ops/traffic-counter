@@ -8,7 +8,7 @@ main{padding:12px;margin-bottom:60px}.page{display:none}.page.active{display:blo
 .table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:12px;white-space:nowrap}th,td{border:1px solid var(--line);padding:7px 6px;text-align:center}th{background:#eaf2f9;color:var(--navy)}td input[type=checkbox]{width:18px;height:18px;accent-color:var(--blue)}td input.plate{width:78px;text-align:center;padding:6px}td select{width:92px;padding:6px;font-size:12px}.btn{border:0;border-radius:9px;padding:9px 13px;background:var(--blue);color:#fff;font-weight:700}.btn.light{background:#e8eef4;color:#314b62}.btn.danger{background:#fbe9e9;color:#a33}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.note{font-size:12px;color:var(--muted);line-height:1.65;margin:9px 0 0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#f1f6fa;border-radius:10px;padding:11px;text-align:center}.stat small{display:block;color:var(--muted);font-size:11px}.stat strong{font-size:21px;color:var(--navy)}.status{font-size:12px;color:#16816f;margin-left:auto;align-self:center}.timehead{font-weight:800;color:var(--navy)}
 @media(max-width:650px){.fields{grid-template-columns:repeat(2,minmax(0,1fr))}.title{font-size:18px}.stats{grid-template-columns:repeat(3,1fr)}.stat{padding:8px 4px}.stat strong{font-size:18px}}
 </style></head><body>
-<header><div class="head"><div class="title">云塘校区机动车停车数量调查计数器</div><div class="sub">第一页：间断式车牌记录｜第二页：停车数量自动汇总｜14:20—15:20，每10分钟一次</div></div></header>
+<header><div class="head"><div class="title">云塘校区机动车停车数量调查计数器</div><div class="sub">第一页：间断式车牌记录｜第二页：停车数量自动汇总｜14:20—15:20，每15分钟一次</div></div></header>
 <nav><button class="active" data-page="platePage">第一页｜车牌记录</button><button data-page="countPage">第二页｜数量汇总</button></nav>
 <main>
 <section id="platePage" class="page active">
@@ -27,11 +27,16 @@ main{padding:12px;margin-bottom:60px}.page{display:none}.page.active{display:blo
 </section>
 </main>
 <script>
-const times=['14:20','14:30','14:40','14:50','15:00','15:10','15:20'],key='yuntang-motor-plate-linked-v2';
+const times=['14:20','14:35','14:50','15:05','15:20'],key='yuntang-motor-plate-linked-v2';
 const oldKey='yuntang-motor-parking-counter-v1';
 let saved=JSON.parse(localStorage.getItem(key)||'null');
 const old=JSON.parse(localStorage.getItem(oldKey)||'null');
 let data=saved||{meta:{taz:'',date:new Date().toISOString().slice(0,10),person:'',spot:'',area:'地面',capacity:''},vehicles:[]};
+// 旧版为每10分钟一次（7个时点）；升级为每15分钟一次时，保留14:20、14:50、15:20三个重合时点的数据。
+if(data.vehicles.some(v=>Array.isArray(v.seen)&&v.seen.length===7)){
+  data.vehicles.forEach(v=>{if(Array.isArray(v.seen)&&v.seen.length===7)v.seen=[v.seen[0],v.seen[3],v.seen[6]];});
+  localStorage.setItem(key,JSON.stringify(data));
+}
 const $=id=>document.getElementById(id);
 ['taz','date','person','spot','area','capacity'].forEach(k=>{$(k).value=data.meta[k]??'';$(k).addEventListener('input',()=>{data.meta[k]=$(k).value;save();renderCounts()})});
 function save(){$('status').textContent='已自动保存';localStorage.setItem(key,JSON.stringify(data))}
