@@ -8,22 +8,22 @@ main{padding:12px;margin-bottom:60px}.page{display:none}.page.active{display:blo
 .table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:12px;white-space:nowrap}th,td{border:1px solid var(--line);padding:7px 6px;text-align:center}th{background:#eaf2f9;color:var(--navy)}td input[type=checkbox]{width:18px;height:18px;accent-color:var(--blue)}td input.plate{width:78px;text-align:center;padding:6px}td select{width:92px;padding:6px;font-size:12px}.btn{border:0;border-radius:9px;padding:9px 13px;background:var(--blue);color:#fff;font-weight:700}.btn.light{background:#e8eef4;color:#314b62}.btn.danger{background:#fbe9e9;color:#a33}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.note{font-size:12px;color:var(--muted);line-height:1.65;margin:9px 0 0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#f1f6fa;border-radius:10px;padding:11px;text-align:center}.stat small{display:block;color:var(--muted);font-size:11px}.stat strong{font-size:21px;color:var(--navy)}.status{font-size:12px;color:#16816f;margin-left:auto;align-self:center}.timehead{font-weight:800;color:var(--navy)}.export-help{display:none;position:fixed;inset:0;background:#0008;z-index:99;align-items:center;justify-content:center;padding:16px}.export-help.show{display:flex}.export-box{background:#fff;border-radius:14px;padding:16px;width:min(560px,100%);max-height:85vh;overflow:auto}.export-box textarea{width:100%;height:220px;border:1px solid var(--line);border-radius:8px;padding:9px;font-size:12px}
 @media(max-width:650px){.fields{grid-template-columns:repeat(2,minmax(0,1fr))}.title{font-size:18px}.stats{grid-template-columns:repeat(3,1fr)}.stat{padding:8px 4px}.stat strong{font-size:18px}}
 </style></head><body>
-<header><div class="head"><div class="title">云塘校区机动车停车数量调查计数器</div><div class="sub">第一页：间断式车牌记录｜第二页：停车数量自动汇总｜机动车与自行车均按14:20—15:20、每15分钟观测一次</div></div></header>
+<header><div class="head"><div class="title">云塘校区机动车停车数量调查计数器</div><div class="sub">第一页：间断式车牌记录｜第二页：停车数量自动汇总｜晚间保有量调查｜机动车车牌登记一次｜自行车停车数量清点一次</div></div></header>
 <nav><button class="active" data-page="platePage">第一页｜机动车车牌</button><button data-page="countPage">第二页｜机动车汇总</button><button data-page="bikePage">第三页｜自行车计数</button></nav>
 <main>
 <section id="platePage" class="page active">
 <div class="panel"><h2>一、调查基本信息</h2><div class="fields">
 <div class="field"><label>交通小区（TAZ）</label><input id="taz" placeholder="如 TAZ01"></div><div class="field"><label>调查日期</label><input id="date" type="date"></div><div class="field"><label>调查人员</label><input id="person" placeholder="填写姓名"></div>
-<div class="field"><label>停车点名称/具体位置</label><input id="spot" placeholder="填写停车点"></div><div class="field"><label>停车区域类型</label><select id="area"><option>地面</option><option>地下</option></select></div><div class="field"><label>停车泊位数</label><input id="capacity" type="number" min="0" placeholder="填写泊位数"></div>
+<div class="field"><label>停车点名称/具体位置</label><input id="spot" placeholder="填写停车点"></div><div class="field"><label>停车区域类型</label><select id="area"><option>地面</option><option>地下</option></select></div><div class="field"><label>停车泊位数</label><input id="capacity" type="number" min="0" placeholder="填写泊位数"></div><div class="field"><label>实际调查时间</label><input id="surveyTime" type="time"></div>
 </div></div>
-<div class="panel"><h2>二、间断式车牌记录表</h2><div class="table-wrap"><table><thead id="plateHead"></thead><tbody id="plateRows"></tbody></table></div>
+<div class="panel"><h2>二、机动车保有量车牌登记（单次清点）</h2><div class="table-wrap"><table><thead id="plateHead"></thead><tbody id="plateRows"></tbody></table></div>
 <div class="actions"><button class="btn" id="addVehicle">＋ 添加车辆</button><button class="btn light" id="export">导出调查记录 CSV</button><span class="status" id="status">自动保存于当前浏览器</span></div>
-<p class="note">每辆车占一行，填写车牌后三位；每次巡查发现该车仍停放在调查区域内，就在对应时点打勾。新出现的车辆另起一行。车辆类型按现场实际选择；停车位置选择“泊位内”或“泊位外”。同一辆车不要重复登记。车牌信息仅用于本次停车调查。</p></div>
+<p class="note">晚间在调查区域内清点一次，每辆实际停放的机动车登记一行，填写车牌后三位、车辆类型及泊位内/外属性。无需按多个时点重复勾选；同一辆车只登记一次。</p></div>
 </section>
 <section id="countPage" class="page">
-<div class="panel"><h2>三、各时点机动车停车数量汇总</h2><div class="table-wrap"><table><thead><tr><th>观测时点</th><th>泊位内停车数</th><th>泊位外停车数</th><th>实际停车总数</th><th>泊位利用率</th></tr></thead><tbody id="countRows"></tbody></table></div>
-<p class="note">本页由第一页车牌记录自动汇总：勾选某辆车在某时点仍在调查区域内，该车即计入对应时点停车数；泊位内/外按车辆登记时选择的位置归类。修改第一页记录后，本页同步更新。</p></div>
-<div class="panel"><h2>四、调查概况</h2><div class="stats"><div class="stat"><small>15:20实际停车数</small><strong id="lastTotal">0</strong></div><div class="stat"><small>15:20泊位利用率</small><strong id="lastRate">—</strong></div><div class="stat"><small>时段最高停车数</small><strong id="peak">0</strong></div></div><p class="note">如现场无法辨认车牌，可在车牌后三位栏填写“无法辨认+临时编号”，确保同一辆车各时点使用同一编号。</p></div>
+<div class="panel"><h2>三、机动车保有量统计结果（单次清点）</h2><div class="table-wrap"><table><thead><tr><th>调查时间</th><th>泊位内停车数</th><th>泊位外停车数</th><th>机动车保有量</th><th>泊位利用率</th></tr></thead><tbody id="countRows"></tbody></table></div>
+<p class="note">本页根据第一页登记的车辆自动汇总一次清点结果；每辆车只计入一次。修改第一页记录后，本页同步更新。</p></div>
+<div class="panel"><h2>四、调查概况</h2><div class="stats"><div class="stat"><small>机动车保有量</small><strong id="lastTotal">0</strong></div><div class="stat"><small>泊位利用率</small><strong id="lastRate">—</strong></div><div class="stat"><small>时段最高停车数</small><strong id="peak">0</strong></div></div><p class="note">如现场无法辨认车牌，可填写“无法辨认+临时编号”，避免漏记；统计的是调查时点校内实际停放车辆数，作为校内机动车保有量的调查估计。</p></div>
 </section>
 <section id="bikePage" class="page">
 <div class="panel"><h2>五、自行车停车数量调查</h2>
@@ -33,59 +33,48 @@ main{padding:12px;margin-bottom:60px}.page{display:none}.page.active{display:blo
 <div class="field"><label>调查人员</label><input id="bikePerson" placeholder="填写姓名"></div>
 <div class="field"><label>停车点名称/具体位置</label><input id="bikeSpot" placeholder="填写自行车停车点"></div>
 <div class="field"><label>停车区域类型</label><select id="bikeArea"><option>地面</option><option>地下</option></select></div>
-<div class="field"><label>自行车停车位数量</label><input id="bikeCapacity" type="number" min="0" placeholder="填写停车位数"></div>
+<div class="field"><label>自行车停车位数量</label><input id="bikeCapacity" type="number" min="0" placeholder="填写停车位数"></div><div class="field"><label>实际调查时间</label><input id="bikeSurveyTime" type="time"></div>
 </div></div>
-<div class="panel"><h2>各时点自行车实际停车数量</h2>
-<div class="table-wrap"><table><thead><tr><th>观测时点</th><th>自行车实际停车数量</th><th>停车位利用率</th></tr></thead><tbody id="bikeRows"></tbody></table></div>
+<div class="panel"><h2>自行车保有量（单次清点）</h2>
+<div class="table-wrap"><table><thead><tr><th>调查项目</th><th>实际停车数量</th><th>停车位利用率</th></tr></thead><tbody id="bikeRows"></tbody></table></div>
 <div class="actions"><button class="btn light" id="exportBike">导出自行车调查 CSV</button><span class="status" id="bikeStatus">自动保存于当前浏览器</span></div>
-<p class="note">每个时点直接清点该停车点范围内实际停放的自行车数量。只记录实际停车总数，不登记车牌、不记录进出流量或停车时长。数据与机动车车牌记录分开保存。</p>
+<p class="note">晚间在调查区域内清点一次自行车实际停放数量，只填写一次总数；不登记车牌、不记录进出流量或停车时长。</p>
 </div>
-<div class="panel"><h2>自行车调查概况</h2><div class="stats"><div class="stat"><small>15:20实际停车数</small><strong id="bikeLast">0</strong></div><div class="stat"><small>15:20停车位利用率</small><strong id="bikeLastRate">—</strong></div><div class="stat"><small>时段最高停车数</small><strong id="bikePeak">0</strong></div></div></div>
+<div class="panel"><h2>自行车调查概况</h2><div class="stats"><div class="stat"><small>自行车保有量</small><strong id="bikeLast">0</strong></div><div class="stat"><small>停车位利用率</small><strong id="bikeLastRate">—</strong></div><div class="stat"><small>时段最高停车数</small><strong id="bikePeak">0</strong></div></div></div>
 </section>
 </main>
 <div class="export-help" id="exportHelp"><div class="export-box"><h2>导出备用方式</h2><p class="note">若当前浏览器拦截文件下载，可复制数据并粘贴到 Excel，或尝试打开 CSV 文件。</p><textarea id="csvFallback" readonly></textarea><div class="actions"><button class="btn" id="copyCsv">复制调查数据</button><button class="btn light" id="openCsv">打开 CSV 文件</button><button class="btn light" id="closeExport">关闭</button></div></div></div>
-<script>
-const times=['14:20','14:35','14:50','15:05','15:20'],key='yuntang-motor-plate-linked-v2';
-const bikeKey='yuntang-bicycle-parking-count-v1';
-let bikeData=JSON.parse(localStorage.getItem(bikeKey)||'null')||{meta:{taz:'',date:new Date().toISOString().slice(0,10),person:'',spot:'',area:'地面',capacity:''},counts:[0,0,0,0,0]};
-if(!Array.isArray(bikeData.counts)||bikeData.counts.length!==5)bikeData.counts=[0,0,0,0,0];
-const oldKey='yuntang-motor-parking-counter-v1';
-let saved=JSON.parse(localStorage.getItem(key)||'null');
-const old=JSON.parse(localStorage.getItem(oldKey)||'null');
-let data=saved||{meta:{taz:'',date:new Date().toISOString().slice(0,10),person:'',spot:'',area:'地面',capacity:''},vehicles:[]};
-// 旧版为每10分钟一次（7个时点）；升级为每15分钟一次时，保留14:20、14:50、15:20三个重合时点的数据。
-if(data.vehicles.some(v=>Array.isArray(v.seen)&&v.seen.length===7)){
-  data.vehicles.forEach(v=>{if(Array.isArray(v.seen)&&v.seen.length===7)v.seen=[v.seen[0],v.seen[3],v.seen[6]];});
-  localStorage.setItem(key,JSON.stringify(data));
-}
+<script>const key='yuntang-motor-one-time-v1',bikeKey='yuntang-bicycle-one-time-v1';
 const $=id=>document.getElementById(id);
-['taz','date','person','spot','area','capacity'].forEach(k=>{$(k).value=data.meta[k]??'';$(k).addEventListener('input',()=>{data.meta[k]=$(k).value;save();renderCounts()})});
+let data=JSON.parse(localStorage.getItem(key)||'null')||{meta:{taz:'',date:new Date().toISOString().slice(0,10),person:'',spot:'',area:'地面',capacity:'',surveyTime:''},vehicles:[]};
+let bikeData=JSON.parse(localStorage.getItem(bikeKey)||'null')||{meta:{taz:'',date:new Date().toISOString().slice(0,10),person:'',spot:'',area:'地面',capacity:'',surveyTime:''},count:0};
+if(!Array.isArray(data.vehicles))data.vehicles=[];
+if(!Number.isFinite(Number(bikeData.count)))bikeData.count=0;
+const fields=['taz','date','person','spot','area','capacity','surveyTime'];
+fields.forEach(k=>{$(k).value=data.meta[k]??'';$(k).addEventListener('input',()=>{data.meta[k]=$(k).value;save();renderCounts()})});
+const bikeFields=['taz','date','person','spot','area','capacity','surveyTime'];
+bikeFields.forEach(k=>{const el=$('bike'+k.charAt(0).toUpperCase()+k.slice(1));el.value=bikeData.meta[k]??'';el.addEventListener('input',()=>{bikeData.meta[k]=el.value;saveBike();renderBike()})});
 function save(){$('status').textContent='已自动保存';localStorage.setItem(key,JSON.stringify(data))}
-function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function renderPlate(){ $('plateHead').innerHTML='<tr><th>序号</th><th>车辆类型</th><th>车牌后三位</th><th>停车位置</th>'+times.map(t=>'<th class="timehead">'+t+'</th>').join('')+'<th>操作</th></tr>';
-$('plateRows').innerHTML='';data.vehicles.forEach((v,i)=>{const tr=document.createElement('tr');tr.innerHTML='<td>'+(i+1)+'</td><td><select data-i="'+i+'" data-k="type"><option '+(v.type==='小汽车'?'selected':'')+'>小汽车</option><option '+(v.type==='货车'?'selected':'')+'>货车</option><option '+(v.type==='其他'?'selected':'')+'>其他</option></select></td><td><input class="plate" maxlength="12" data-i="'+i+'" data-k="plate" value="'+escapeHtml(v.plate)+'" placeholder="后三位"></td><td><select data-i="'+i+'" data-k="position"><option '+(v.position==='泊位内'?'selected':'')+'>泊位内</option><option '+(v.position==='泊位外'?'selected':'')+'>泊位外</option></select></td>'+times.map((t,j)=>'<td><input type="checkbox" data-i="'+i+'" data-t="'+j+'" '+(v.seen[j]?'checked':'')+' aria-label="'+t+'是否在场"></td>').join('')+'<td><button class="btn danger" data-del="'+i+'">删除</button></td>'; $('plateRows').append(tr)});
-$('plateRows').querySelectorAll('[data-i]').forEach(el=>el.addEventListener('change',()=>{const i=Number(el.dataset.i);if(el.dataset.k)data.vehicles[i][el.dataset.k]=el.value;else data.vehicles[i].seen[Number(el.dataset.t)]=el.checked;save();renderCounts()}));
-$('plateRows').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{data.vehicles.splice(Number(b.dataset.del),1);save();renderPlate();renderCounts()})
+function renderBike(){const cap=Number(bikeData.meta.capacity)||0;$('bikeRows').innerHTML='<tr><td>'+(bikeData.meta.surveyTime||'晚间单次')+'</td><td><div class="counter"><button class="btn light" id="bikeMinus">−</button><b style="padding:0 12px">'+bikeData.count+'</b><button class="btn" id="bikePlus">＋</button></div></td><td>'+(cap>0?(bikeData.count/cap*100).toFixed(1)+'%':'—')+'</td></tr>';$('bikeMinus').onclick=()=>{bikeData.count=Math.max(0,bikeData.count-1);saveBike();renderBike()};$('bikePlus').onclick=()=>{bikeData.count++;saveBike();renderBike()};$('bikeLast').textContent=bikeData.count;$('bikeLastRate').textContent=cap>0?(bikeData.count/cap*100).toFixed(1)+'%':'—';$('bikePeak').textContent=bikeData.count}
+renderPlate();renderCounts()});
 }
-function counts(){return times.map((_,j)=>{let inside=0,outside=0;data.vehicles.forEach(v=>{if(v.seen[j]){if(v.position==='泊位内')inside++;else outside++}});return {inside,outside,total:inside+outside}})}
-function renderCounts(){const cap=Number(data.meta.capacity)||0,cs=counts();$('countRows').innerHTML=cs.map((x,i)=>'<tr><td class="timehead">'+times[i]+'</td><td>'+x.inside+'</td><td>'+x.outside+'</td><td><b>'+x.total+'</b></td><td>'+(cap>0?(x.total/cap*100).toFixed(1)+'%':'—')+'</td></tr>').join('');const last=cs[6];$('lastTotal').textContent=last.total;$('lastRate').textContent=cap>0?(last.total/cap*100).toFixed(1)+'%':'—';$('peak').textContent=Math.max(0,...cs.map(x=>x.total))}
-$('addVehicle').onclick=()=>{data.vehicles.push({type:'小汽车',plate:'',position:'泊位内',seen:times.map(()=>false)});save();renderPlate();renderCounts();$('plateRows').lastElementChild?.scrollIntoView({block:'nearest'})};
-function buildCsv(){const m=data.meta,rows=[['长沙理工大学云塘校区机动车停车数量调查表'],['交通小区（TAZ）',m.taz,'调查日期',m.date],['调查人员',m.person,'停车点',m.spot],['区域类型',m.area,'泊位数',m.capacity],['序号','车辆类型','车牌后三位','停车位置',...times],...data.vehicles.map((v,i)=>[i+1,v.type,v.plate,v.position,...v.seen.map(x=>x?'√':'')]),[],['时点','泊位内停车数','泊位外停车数','实际停车总数','泊位利用率'],...counts().map((x,i)=>[times[i],x.inside,x.outside,x.total,Number(m.capacity)>0?(x.total/Number(m.capacity)*100).toFixed(1)+'%':''])];return '\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n')}
+function counts(){let inside=0,outside=0;data.vehicles.forEach(v=>{if(v.position==='泊位内')inside++;else outside++});return {inside,outside,total:inside+outside}}
+function renderCounts(){const c=counts(),cap=Number(data.meta.capacity)||0;$('countRows').innerHTML='<tr><td>'+(data.meta.surveyTime||'晚间单次')+'</td><td>'+c.inside+'</td><td>'+c.outside+'</td><td><b>'+c.total+'</b></td><td>'+(cap>0?(c.total/cap*100).toFixed(1)+'%':'—')+'</td></tr>';$('lastTotal').textContent=c.total;$('lastRate').textContent=cap>0?(c.total/cap*100).toFixed(1)+'%':'—';$('peak').textContent=c.total}
+$('addVehicle').onclick=()=>{data.vehicles.push({type:'小汽车',plate:'',position:'泊位内'});save();renderPlate();renderCounts();$('plateRows').lastElementChild?.scrollIntoView({block:'nearest'})};
+function buildCsv(){const m=data.meta,c=counts(),rows=[['长沙理工大学云塘校区机动车保有量调查表'],['交通小区（TAZ）',m.taz,'调查日期',m.date],['调查人员',m.person,'停车点',m.spot],['区域类型',m.area,'泊位数',m.capacity,'调查时间',m.surveyTime],['序号','车辆类型','车牌后三位','停车位置'],...data.vehicles.map((v,i)=>[i+1,v.type,v.plate,v.position]),[],['泊位内停车数','泊位外停车数','机动车保有量','泊位利用率'],[c.inside,c.outside,c.total,Number(m.capacity)>0?(c.total/Number(m.capacity)*100).toFixed(1)+'%':'']];return '\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n')}
 let latestCsv='',latestUrl='';
 function showExportFallback(){ $('csvFallback').value=latestCsv;$('exportHelp').classList.add('show')}
-$('export').onclick=async()=>{const m=data.meta;latestCsv=buildCsv();const filename='云塘校区机动车停车调查_'+(m.taz||'TAZ')+'.csv';const blob=new Blob([latestCsv],{type:'text/csv;charset=utf-8'});if(latestUrl)URL.revokeObjectURL(latestUrl);latestUrl=URL.createObjectURL(blob);
-try{const file=new File([blob],filename,{type:'text/csv;charset=utf-8'});if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'机动车停车调查记录'});return}}catch(e){if(e&&e.name==='AbortError')return}
-const a=document.createElement('a');a.href=latestUrl;a.download=filename;a.style.display='none';document.body.appendChild(a);a.click();a.remove();
-const inQQ=/QQ\/|MQQBrowser/i.test(navigator.userAgent);if(inQQ||!('download' in document.createElement('a'))){showExportFallback()}else{$('status').textContent='已发起下载；若未出现文件，可使用备用复制方式';setTimeout(()=>{if(!document.hidden)showExportFallback()},1000)}
-};
+function downloadCsv(csv,filename){latestCsv=csv;const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});if(latestUrl)URL.revokeObjectURL(latestUrl);latestUrl=URL.createObjectURL(blob);const a=document.createElement('a');a.href=latestUrl;a.download=filename;a.style.display='none';document.body.appendChild(a);a.click();a.remove();if(navigator.userAgent.includes('QQ/')||navigator.userAgent.includes('MQQBrowser'))showExportFallback()}
+$('export').onclick=async()=>{const m=data.meta;const csv=buildCsv();const file=new File([csv],'云塘校区机动车保有量_'+(m.taz||'TAZ')+'.csv',{type:'text/csv;charset=utf-8'});try{if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'机动车保有量调查'});return}}catch(e){if(e.name==='AbortError')return}downloadCsv(csv,file.name)};
 $('copyCsv').onclick=async()=>{try{await navigator.clipboard.writeText(latestCsv);$('copyCsv').textContent='已复制'}catch(e){$('csvFallback').focus();$('csvFallback').select();document.execCommand('copy');$('copyCsv').textContent='请检查剪贴板'}};
 $('openCsv').onclick=()=>{if(latestUrl)window.open(latestUrl,'_blank')};
 $('closeExport').onclick=()=>$('exportHelp').classList.remove('show');
 $('exportHelp').addEventListener('click',e=>{if(e.target===$('exportHelp'))$('exportHelp').classList.remove('show')});
+$('exportBike').onclick=()=>{const m=bikeData.meta,rows=[['长沙理工大学云塘校区自行车保有量调查表'],['交通小区（TAZ）',m.taz,'调查日期',m.date],['调查人员',m.person,'停车点',m.spot],['停车区域类型',m.area,'停车位数量',m.capacity,'调查时间',m.surveyTime],['自行车实际停车数量','停车位利用率'],[bikeData.count,Number(m.capacity)>0?(bikeData.count/Number(m.capacity)*100).toFixed(1)+'%':'']];const csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n');downloadCsv(csv,'云塘校区自行车保有量_'+(m.taz||'TAZ')+'.csv');};
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===b.dataset.page))});
 function saveBike(){localStorage.setItem(bikeKey,JSON.stringify(bikeData));$('bikeStatus').textContent='已自动保存'}
 ['taz','date','person','spot','area','capacity'].forEach((k)=>{const el=$('bike'+k.charAt(0).toUpperCase()+k.slice(1));el.value=bikeData.meta[k]??'';el.addEventListener('input',()=>{bikeData.meta[k]=el.value;saveBike();renderBike()})});
 function renderBike(){const cap=Number(bikeData.meta.capacity)||0;$('bikeRows').innerHTML=bikeData.counts.map((n,i)=>'<tr><td class="timehead">'+times[i]+'</td><td><div class="counter"><button class="btn light" data-bike="'+i+'" data-delta="-1">−</button><b style="padding:0 12px">'+n+'</b><button class="btn" data-bike="'+i+'" data-delta="1">＋</button></div></td><td>'+(cap>0?(n/cap*100).toFixed(1)+'%':'—')+'</td></tr>').join('');$('bikeRows').querySelectorAll('[data-bike]').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.bike);bikeData.counts[i]=Math.max(0,bikeData.counts[i]+Number(b.dataset.delta));saveBike();renderBike()});const last=bikeData.counts[4];$('bikeLast').textContent=last;$('bikeLastRate').textContent=cap>0?(last/cap*100).toFixed(1)+'%':'—';$('bikePeak').textContent=Math.max(0,...bikeData.counts)}
 $('exportBike').onclick=()=>{const m=bikeData.meta,rows=[['长沙理工大学云塘校区自行车停车数量调查表'],['交通小区（TAZ）',m.taz,'调查日期',m.date],['调查人员',m.person,'停车点',m.spot],['停车区域类型',m.area,'停车位数量',m.capacity],['观测时点','自行车实际停车数量','停车位利用率'],...bikeData.counts.map((n,i)=>[times[i],n,Number(m.capacity)>0?(n/Number(m.capacity)*100).toFixed(1)+'%':''])];latestCsv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n');const filename='云塘校区自行车停车调查_'+(m.taz||'TAZ')+'.csv';const blob=new Blob([latestCsv],{type:'text/csv;charset=utf-8'});if(latestUrl)URL.revokeObjectURL(latestUrl);latestUrl=URL.createObjectURL(blob);const a=document.createElement('a');a.href=latestUrl;a.download=filename;a.style.display='none';document.body.appendChild(a);a.click();a.remove();if(navigator.userAgent.includes('QQ/')||navigator.userAgent.includes('MQQBrowser'))showExportFallback();else $('bikeStatus').textContent='已发起下载；若未下载可使用复制备用方式'};
 renderPlate();renderCounts();save();renderBike();
-</script></body></html>
+\nrenderPlate();renderCounts();save();renderBike();saveBike();\n</script></body></html>
