@@ -42,7 +42,7 @@ main{padding:12px;margin-bottom:60px}.page{display:none}.page.active{display:blo
 <div class="panel"><h2>自行车调查汇总</h2><div class="stats"><div class="stat"><small>自行车保有量</small><strong id="bikeLast">0</strong></div><div class="stat"><small>停车位利用率</small><strong id="bikeLastRate">—</strong></div><div class="stat"><small>本次清点数量</small><strong id="bikePeak">0</strong></div></div></div>
 </section>
 </main>
-<div class="export-help" id="exportHelp"><div class="export-box"><h2>导出备用方式</h2><p class="note">若当前浏览器拦截文件下载，可复制数据并粘贴到 Excel，或尝试打开 CSV 文件。</p><textarea id="csvFallback" readonly></textarea><div class="actions"><button class="btn" id="copyCsv">复制调查数据</button><button class="btn light" id="openCsv">打开 CSV 文件</button><button class="btn light" id="closeExport">关闭</button></div></div></div>
+<div class="export-help" id="exportHelp"><div class="export-box"><h2>导出备用方式</h2><p class="note">若当前浏览器拦截文件下载，可复制数据并粘贴到 Excel，或尝试打开 CSV 文件。</p><textarea id="csvFallback" readonly></textarea><div class="actions"><button class="btn" id="downloadCsv">下载 CSV 文件</button><button class="btn light" id="copyCsv">复制调查数据</button><button class="btn light" id="openCsv">打开 CSV 文件</button><button class="btn light" id="closeExport">关闭</button></div></div></div>
 <script>const motorKey='yuntang-motor-one-time-v2',bikeKey='yuntang-bike-one-time-v2';
 const $=id=>document.getElementById(id);
 let motor=JSON.parse(localStorage.getItem(motorKey)||'null')||{meta:{taz:'',date:new Date().toISOString().slice(0,10),person:'',spot:'',area:'地面',capacity:'',surveyTime:''},vehicles:[]};
@@ -65,11 +65,18 @@ function motorCounts(){let inside=0,outside=0;motor.vehicles.forEach(v=>{if(v.po
 function renderMotorSummary(){const c=motorCounts(),cap=Number(motor.meta.capacity)||0;$('countRows').innerHTML='<tr><td>'+(motor.meta.surveyTime||'晚间单次')+'</td><td>'+c.inside+'</td><td>'+c.outside+'</td><td><b>'+c.total+'</b></td><td>'+(cap>0?(c.total/cap*100).toFixed(1)+'%':'—')+'</td></tr>';$('lastTotal').textContent=c.total;$('lastRate').textContent=cap>0?(c.total/cap*100).toFixed(1)+'%':'—';$('peak').textContent=c.total}
 $('addVehicle').onclick=()=>{motor.vehicles.push({type:'小汽车',plate:'',position:'泊位内'});saveMotor();renderVehicles();renderMotorSummary();$('plateRows').lastElementChild?.scrollIntoView({block:'nearest'})};
 function csv(rows){return '\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n')}
-let latestCsv='',latestUrl='';
+let latestCsv='',latestUrl='',latestFilename='';
 function fallback(){ $('csvFallback').value=latestCsv;$('exportHelp').classList.add('show')}
-function download(rows,name){latestCsv=csv(rows);const blob=new Blob([latestCsv],{type:'text/csv;charset=utf-8'});if(latestUrl)URL.revokeObjectURL(latestUrl);latestUrl=URL.createObjectURL(blob);const a=document.createElement('a');a.href=latestUrl;a.download=name;a.style.display='none';document.body.appendChild(a);a.click();a.remove();if(navigator.userAgent.includes('QQ/')||navigator.userAgent.includes('MQQBrowser'))fallback()}
-$('export').onclick=async()=>{const c=motorCounts(),m=motor.meta,rows=[['长沙理工大学云塘校区机动车保有量调查表'],['交通小区（TAZ）',m.taz,'调查日期',m.date],['调查人员',m.person,'停车点',m.spot],['区域类型',m.area,'泊位数',m.capacity,'调查时间',m.surveyTime],['序号','车辆类型','车牌后三位','停车位置'],...motor.vehicles.map((v,i)=>[i+1,v.type,v.plate,v.position]),[],['泊位内停车数','泊位外停车数','机动车保有量','泊位利用率'],[c.inside,c.outside,c.total,Number(m.capacity)>0?(c.total/Number(m.capacity)*100).toFixed(1)+'%':'']];const name='云塘校区机动车保有量_'+(m.taz||'TAZ')+'.csv';const file=new File([csv(rows)],name,{type:'text/csv;charset=utf-8'});try{if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'机动车保有量调查'});return}}catch(e){if(e.name==='AbortError')return}download(rows,name)};
+function download(rows,name){
+ latestCsv=csv(rows);latestFilename=name;
+ const blob=new Blob([latestCsv],{type:'text/csv;charset=utf-8'});
+ if(latestUrl)URL.revokeObjectURL(latestUrl);
+ latestUrl=URL.createObjectURL(blob);
+ fallback();
+}
+$('export').onclick=()=>{const c=motorCounts(),m=motor.meta,rows=[['长沙理工大学云塘校区机动车保有量调查表'],['交通小区（TAZ）',m.taz,'调查日期',m.date],['调查人员',m.person,'停车点',m.spot],['区域类型',m.area,'泊位数',m.capacity,'调查时间',m.surveyTime],['序号','车辆类型','车牌后三位','停车位置'],...motor.vehicles.map((v,i)=>[i+1,v.type,v.plate,v.position]),[],['泊位内停车数','泊位外停车数','机动车保有量','泊位利用率'],[c.inside,c.outside,c.total,Number(m.capacity)>0?(c.total/Number(m.capacity)*100).toFixed(1)+'%':'']];download(rows,'云塘校区机动车保有量_'+(m.taz||'TAZ')+'.csv')};
 $('exportBike').onclick=()=>{const m=bike.meta,rows=[['长沙理工大学云塘校区自行车保有量调查表'],['交通小区（TAZ）',m.taz,'调查日期',m.date],['调查人员',m.person,'停车点',m.spot],['区域类型',m.area,'停车位数量',m.capacity,'调查时间',m.surveyTime],['自行车实际停车数量','停车位利用率'],[bike.count,Number(m.capacity)>0?(bike.count/Number(m.capacity)*100).toFixed(1)+'%':'']];download(rows,'云塘校区自行车保有量_'+(m.taz||'TAZ')+'.csv')};
+$('downloadCsv').onclick=()=>{if(!latestUrl)return;const a=document.createElement('a');a.href=latestUrl;a.download=latestFilename;a.target='_blank';document.body.appendChild(a);a.click();a.remove()};
 $('copyCsv').onclick=async()=>{try{await navigator.clipboard.writeText(latestCsv);$('copyCsv').textContent='已复制'}catch(e){$('csvFallback').focus();$('csvFallback').select();document.execCommand('copy');$('copyCsv').textContent='请检查剪贴板'}};
 $('openCsv').onclick=()=>{if(latestUrl)window.open(latestUrl,'_blank')};
 $('closeExport').onclick=()=>$('exportHelp').classList.remove('show');
