@@ -32,23 +32,23 @@ main{padding:12px;margin-bottom:60px}.page{display:none}.page.active{display:blo
 <div class="field"><label>调查人员</label><input id="bikePerson" placeholder="填写姓名"></div>
 <div class="field"><label>停车点名称/具体位置</label><input id="bikeSpot" placeholder="填写自行车停车点"></div>
 <div class="field"><label>停车区域类型</label><select id="bikeArea"><option>地面</option><option>地下</option></select></div>
-<div class="field"><label>自行车停车位数量</label><input id="bikeCapacity" type="number" min="0" placeholder="填写停车位数"></div><div class="field"><label>实际调查时间</label><input id="bikeSurveyTime" type="time"></div>
+<div class="field"><label>自行车停车位数量</label><input id="bikeCapacity" type="number" min="0" placeholder="填写停车位数"></div>
 </div></div>
-<div class="panel"><h2>自行车保有量（单次清点）</h2>
+<div class="panel"><h2>非机动车停车数量（两次清点）</h2>
 <div class="table-wrap"><table><thead><tr><th>调查项目</th><th>实际停车数量</th><th>停车位利用率</th></tr></thead><tbody id="bikeRows"></tbody></table></div>
 <div class="actions"><button class="btn light" id="exportBike">导出自行车调查 CSV</button><span class="status" id="bikeStatus">自动保存于当前浏览器</span></div>
-<p class="note">晚间在调查区域内清点一次自行车实际停放数量，只填写一次总数；不登记车牌、不记录进出流量或停车时长。</p>
+<p class="note">按调查安排，在 10:10 和 10:55 分别清点一次非机动车实际停放数量。两次分别记录，不登记车牌；请保持调查范围一致，便于比较两个时点的停车数量变化。</p>
 </div>
-<div class="panel"><h2>自行车调查汇总</h2><div class="stats"><div class="stat"><small>自行车保有量</small><strong id="bikeLast">0</strong></div><div class="stat"><small>停车位利用率</small><strong id="bikeLastRate">—</strong></div><div class="stat"><small>本次清点数量</small><strong id="bikePeak">0</strong></div></div></div>
+<div class="panel"><h2>自行车调查汇总</h2><div class="stats"><div class="stat"><small>10:10 停车数量</small><strong id="bikeLast">0</strong></div><div class="stat"><small>10:55 停车数量</small><strong id="bikeLastRate">0</strong></div><div class="stat"><small>数量变化</small><strong id="bikePeak">0</strong></div></div></div>
 </section>
 </main>
 <div class="export-help" id="exportHelp"><div class="export-box"><h2>导出备用方式</h2><p class="note">若当前浏览器拦截文件下载，可复制数据并粘贴到 Excel，或尝试打开 CSV 文件。</p><textarea id="csvFallback" readonly></textarea><div class="actions"><button class="btn" id="downloadCsv">下载 CSV 文件</button><button class="btn light" id="copyCsv">复制调查数据</button><button class="btn light" id="openCsv">打开 CSV 文件</button><button class="btn light" id="closeExport">关闭</button></div></div></div>
 <script>const motorKey='yuntang-motor-one-time-v2',bikeKey='yuntang-bike-one-time-v2';
 const $=id=>document.getElementById(id);
 let motor=JSON.parse(localStorage.getItem(motorKey)||'null')||{meta:{taz:'',date:new Date().toISOString().slice(0,10),person:'',spot:'',area:'地面',capacity:'',surveyTime:''},vehicles:[]};
-let bike=JSON.parse(localStorage.getItem(bikeKey)||'null')||{meta:{taz:'',date:new Date().toISOString().slice(0,10),person:'',spot:'',area:'地面',capacity:'',surveyTime:''},count:0};
+let bike=JSON.parse(localStorage.getItem(bikeKey)||'null')||{meta:{taz:'',date:new Date().toISOString().slice(0,10),person:'',spot:'',area:'地面',capacity:''},count1010:0,count1055:0};
 if(!Array.isArray(motor.vehicles))motor.vehicles=[];
-if(!Number.isFinite(Number(bike.count)))bike.count=0;
+if(!Number.isFinite(Number(bike.count1010)))bike.count1010=Number(bike.count)||0;\nif(!Number.isFinite(Number(bike.count1055)))bike.count1055=0;\ndelete bike.count;
 const metaFields=['taz','date','person','spot','area','capacity','surveyTime'];
 metaFields.forEach(k=>{$(k).value=motor.meta[k]??'';$(k).addEventListener('input',()=>{motor.meta[k]=$(k).value;saveMotor();renderMotorSummary()});const el=$('bike'+k.charAt(0).toUpperCase()+k.slice(1));el.value=bike.meta[k]??'';el.addEventListener('input',()=>{bike.meta[k]=el.value;saveBike();renderBike()})});
 function saveMotor(){$('status').textContent='已自动保存';localStorage.setItem(motorKey,JSON.stringify(motor))}
@@ -75,13 +75,15 @@ function download(rows,name){
  fallback();
 }
 $('export').onclick=()=>{const c=motorCounts(),m=motor.meta,rows=[['长沙理工大学云塘校区机动车保有量调查表'],['交通小区（TAZ）',m.taz,'调查日期',m.date],['调查人员',m.person,'停车点',m.spot],['区域类型',m.area,'泊位数',m.capacity,'调查时间',m.surveyTime],['序号','车辆类型','车牌后三位','停车位置'],...motor.vehicles.map((v,i)=>[i+1,v.type,v.plate,v.position]),[],['泊位内停车数','泊位外停车数','机动车保有量','泊位利用率'],[c.inside,c.outside,c.total,Number(m.capacity)>0?(c.total/Number(m.capacity)*100).toFixed(1)+'%':'']];download(rows,'云塘校区机动车保有量_'+(m.taz||'TAZ')+'.csv')};
-$('exportBike').onclick=()=>{const m=bike.meta,rows=[['长沙理工大学云塘校区自行车保有量调查表'],['交通小区（TAZ）',m.taz,'调查日期',m.date],['调查人员',m.person,'停车点',m.spot],['区域类型',m.area,'停车位数量',m.capacity,'调查时间',m.surveyTime],['自行车实际停车数量','停车位利用率'],[bike.count,Number(m.capacity)>0?(bike.count/Number(m.capacity)*100).toFixed(1)+'%':'']];download(rows,'云塘校区自行车保有量_'+(m.taz||'TAZ')+'.csv')};
+$('exportBike').onclick=()=>{const m=bike.meta,cap=Number(m.capacity)||0,rows=[['长沙理工大学云塘校区非机动车停车数量调查表'],['交通小区（TAZ）',m.taz,'调查日期',m.date],['调查人员',m.person,'停车点',m.spot],['区域类型',m.area,'停车位数量',m.capacity],['调查时点','实际停车数量','停车位利用率'],['10:10',bike.count1010,cap>0?(bike.count1010/cap*100).toFixed(1)+'%':''],['10:55',bike.count1055,cap>0?(bike.count1055/cap*100).toFixed(1)+'%':''],['数量变化（10:55－10:10）',bike.count1055-bike.count1010,'']];download(rows,'云塘校区非机动车停车数量_'+(m.taz||'TAZ')+'.csv')};
 $('downloadCsv').onclick=()=>{if(!latestUrl)return;const a=document.createElement('a');a.href=latestUrl;a.download=latestFilename;a.target='_blank';document.body.appendChild(a);a.click();a.remove()};
 $('copyCsv').onclick=async()=>{try{await navigator.clipboard.writeText(latestCsv);$('copyCsv').textContent='已复制'}catch(e){$('csvFallback').focus();$('csvFallback').select();document.execCommand('copy');$('copyCsv').textContent='请检查剪贴板'}};
 $('openCsv').onclick=()=>{if(latestUrl)window.open(latestUrl,'_blank')};
 $('closeExport').onclick=()=>$('exportHelp').classList.remove('show');
 $('exportHelp').addEventListener('click',e=>{if(e.target===$('exportHelp'))$('exportHelp').classList.remove('show')});
-function renderBike(){const cap=Number(bike.meta.capacity)||0;$('bikeRows').innerHTML='<tr><td>'+(bike.meta.surveyTime||'晚间单次')+'</td><td><div class="counter"><button class="btn light" id="bikeMinus">−</button><b style="padding:0 12px">'+bike.count+'</b><button class="btn" id="bikePlus">＋</button></div></td><td>'+(cap>0?(bike.count/cap*100).toFixed(1)+'%':'—')+'</td></tr>';$('bikeMinus').onclick=()=>{bike.count=Math.max(0,bike.count-1);saveBike();renderBike()};$('bikePlus').onclick=()=>{bike.count++;saveBike();renderBike()};$('bikeLast').textContent=bike.count;$('bikeLastRate').textContent=cap>0?(bike.count/cap*100).toFixed(1)+'%':'—';$('bikePeak').textContent=bike.count}
+function renderBike(){const cap=Number(bike.meta.capacity)||0;const rate=n=>cap>0?(n/cap*100).toFixed(1)+'%':'—';$('bikeRows').innerHTML='<tr><td>10:10 第一次清点</td><td><div class="counter"><button class="btn light" id="bikeMinus1010">−</button><b style="padding:0 12px">'+bike.count1010+'</b><button class="btn" id="bikePlus1010">＋</button></div></td><td>'+rate(bike.count1010)+'</td></tr><tr><td>10:55 第二次清点</td><td><div class="counter"><button class="btn light" id="bikeMinus1055">−</button><b style="padding:0 12px">'+bike.count1055+'</b><button class="btn" id="bikePlus1055">＋</button></div></td><td>'+rate(bike.count1055)+'</td></tr>';
+[['bikeMinus1010','bikePlus1010','count1010'],['bikeMinus1055','bikePlus1055','count1055']].forEach(([minus,plus,key])=>{$(minus).onclick=()=>{bike[key]=Math.max(0,bike[key]-1);saveBike();renderBike()};$(plus).onclick=()=>{bike[key]++;saveBike();renderBike()}});
+$('bikeLast').textContent=bike.count1010;$('bikeLastRate').textContent=bike.count1055;$('bikePeak').textContent=(bike.count1055-bike.count1010>0?'+':'')+(bike.count1055-bike.count1010)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===b.dataset.page))});
 renderVehicles();renderMotorSummary();saveMotor();renderBike();saveBike();
 </script></body></html>
